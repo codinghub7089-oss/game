@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card Flip Game</title>
+  <style>
+    /* 🌟 CARD FLIP GAME – ADVANCED RESPONSIVE DESIGN 🌟 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: url("card.webp") no-repeat center center fixed;
+      background-size: cover;
+      overflow-x: hidden;
+      color: #fff;
+    }
+
+    /* ✨ Title */
+    h2 {
+      font-size: 2.5rem;
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+      text-transform: uppercase;
+      color: #00fff0;
+      text-shadow: 0 0 15px #00fff0, 0 0 30px #0099ff;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 10px #00fff0;
+      }
+      to {
+        text-shadow: 0 0 25px #00fff0, 0 0 45px #0099ff;
+      }
+    }
+
+    /* 🧭 Game Status Bar */
+    .status {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      text-shadow: 0 0 5px #000;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 🎚️ Difficulty Dropdown */
+    label {
+      font-weight: bold;
+      margin-right: 5px;
+    }
+
+    select {
+      margin: 10px;
+      padding: 8px 12px;
+      font-size: 15px;
+      border: 2px solid #39ff14;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #39ff14;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #39ff14 50%),
+                        linear-gradient(135deg, #39ff14 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(1em + 2px),
+                           calc(100% - 12px) calc(1em + 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    select:hover {
+      background-color: rgba(57, 255, 20, 0.15);
+      border-color: #2ecc71;
+    }
+
+    select:focus {
+      box-shadow: 0 0 8px #39ff14;
+      border-color: #39ff14;
+    }
+
+    /* 🃏 Card Container */
+    .cardContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 18px;
+      max-width: 650px;
+      padding: 25px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    /* 🧩 Cards – Fixed Flip System */
+    .card {
+      perspective: 1000px;
+      cursor: pointer;
+      width: 100%;
+      height: 80px;
+      position: relative;
+    }
+
+    .cardInner {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s ease;
+      transform-style: preserve-3d;
+      border-radius: 15px;
+    }
+
+    .card.flip .cardInner {
+      transform: rotateY(180deg);
+    }
+
+    /* Front & Back Faces */
+    .cardFront,
+    .cardBack {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      font-weight: bold;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .cardFront {
+      background: rgba(0, 0, 0, 0.7);
+      color: #00ff99;
+      box-shadow: 0 0 10px rgba(0, 255, 153, 0.3);
+      transform: rotateY(0deg);
+    }
+
+    .cardBack {
+      background: linear-gradient(135deg, #ff9966, #ff5e62);
+      color: #fff;
+      transform: rotateY(180deg);
+      box-shadow: 0 0 10px #ff5e62, 0 0 25px #ff9966;
+    }
+
+    /* 🎉 Win message */
+    .win {
+      font-size: 1.3rem;
+      margin-top: 20px;
+      color: #7fdbff;
+      text-shadow: 0 0 10px #00ccff;
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(1.08);
+      }
+    }
+
+    /* 🔘 Buttons */
+    button {
+      margin-top: 20px;
+      padding: 12px 22px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #39ff14, #00ffa2);
+      color: #000;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 0 10px #00ff99;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 15px #39ff14, 0 0 25px #00ffa2;
+    }
+
+    /* 📱 Responsive Design */
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      h2 { font-size: 1.7rem; margin-bottom: 15px; }
+      .cardContainer { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 10px; }
+      .card { height: 60px; }
+    }
+
+    @media (max-width: 480px) {
+      .cardContainer { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; }
+      .card { height: 50px; }
+    }
+  </style>
+</head>
+<body>
+  <h2>CARD FLIP GAME</h2>
+  <div class="status">
+    <span id="levelDisplay">Level 1</span> |
+    <span id="timer">Time: 0s</span> |
+    <span id="moves">Moves: 0</span>
+  </div>
+
+  <label for="difficulty">Difficulty:</label>
+  <select id="difficulty">
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+  </select>
+
+  <div class="cardContainer" id="cardContainer"></div>
+  <div id="winMessage" class="win"></div>
+  <button id="nextLevelBtn" style="display: none;">Next Level</button>
+
+  <audio id="wrongSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+  <audio id="matchSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+  <audio id="winSound" src="https://actions.google.com/sounds/v1/cartoon/slide_whistle_to_drum_hit.ogg"></audio>
+
+  <script>
+    const allSymbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    let currentLevel = 1;
+    let symbols = [];
+    let shuffled = [];
+    let matchPairs = 0;
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let moves = 0;
+    let timeInterval;
+    let time = 0;
+
+    const cardContainer = document.getElementById("cardContainer");
+    const winMessage = document.getElementById("winMessage");
+    const nextLevelBtn = document.getElementById("nextLevelBtn");
+    const levelDisplay = document.getElementById("levelDisplay");
+    const movesDisplay = document.getElementById("moves");
+    const timerDisplay = document.getElementById("timer");
+    const difficultySelect = document.getElementById("difficulty");
+
+    const matchSound = document.getElementById("matchSound");
+    const wrongSound = document.getElementById("wrongSound");
+    const winSound = document.getElementById("winSound");
+
+    function generateSymbols(level) {
+      let baseCount = 2 + (level * 4);
+      let select = allSymbols.slice(0, baseCount / 2);
+      let pairSymbols = [...select, ...select];
+      return pairSymbols.sort(() => 0.5 - Math.random());
+    }
+
+    function renderBoard() {
+      cardContainer.innerHTML = "";
+      winMessage.textContent = "";
+      matchPairs = 0;
+      moves = 0;
+      movesDisplay.textContent = "Moves: 0";
+      resetTimer();
+
+      shuffled.forEach(symbol => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.symbol = symbol;
+
+        const cardInner = document.createElement("div");
+        cardInner.classList.add("cardInner");
+
+        const cardFront = document.createElement("div");
+        cardFront.classList.add("cardFront");
+        cardFront.textContent = "";
+
+        const cardBack = document.createElement("div");
+        cardBack.classList.add("cardBack");
+        cardBack.textContent = symbol;
+
+        cardInner.appendChild(cardFront);
+        cardInner.appendChild(cardBack);
+        card.appendChild(cardInner);
+
+        card.addEventListener("click", () => handleCardClick(card));
+        cardContainer.appendChild(card);
+      });
+
+      startTimer();
+    }
+
+    function handleCardClick(card) {
+      if (lockBoard || card === firstCard || card.classList.contains("flip")) return;
+
+      card.classList.add("flip");
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      lockBoard = true;
+      moves++;
+      movesDisplay.textContent = "Moves: " + moves;
+
+      if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+        matchPairs++;
+        matchSound.play();
+        resetBoard();
+      } else {
+        wrongSound.play();
+        setTimeout(() => {
+          firstCard.classList.remove("flip");
+          secondCard.classList.remove("flip");
+          resetBoard();
+        }, 1000);
+      }
+
+      if (matchPairs === symbols.length / 2) {
+        winMessage.textContent = `Level ${currentLevel} complete in ${time}s and ${moves} moves`;
+        winSound.play();
+        nextLevelBtn.style.display = "inline-block";
+        stopTimer();
+      }
+    }
+
+    function resetBoard() {
+      [firstCard, secondCard] = [null, null];
+      lockBoard = false;
+    }
+
+    function startTimer() {
+      time = 0;
+      timeInterval = setInterval(() => {
+        time++;
+        timerDisplay.textContent = "Time: " + time + "s";
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timeInterval);
+    }
+
+    function resetTimer() {
+      clearInterval(timeInterval);
+      timerDisplay.textContent = "Time: 0s";
+    }
+
+    function loadLevel(level) {
+      levelDisplay.textContent = `Level ${level}`;
+      nextLevelBtn.style.display = "none";
+      symbols = generateSymbols(level);
+      shuffled = symbols.sort(() => 0.5 - Math.random());
+      renderBoard();
+    }
+
+    difficultySelect.addEventListener("change", () => {
+      currentLevel = difficultySelect.value === "easy" ? 1 :
+                     difficultySelect.value === "medium" ? 2 : 5;
+      loadLevel(currentLevel);
+    });
+
+    nextLevelBtn.addEventListener("click", () => {
+      currentLevel++;
+      loadLevel(currentLevel);
+    });
+
+    loadLevel(currentLevel);
+  </script>
+</body>
+</html>
